@@ -1,0 +1,32 @@
+
+# Python virtual environments
+-_-venv/
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Generated databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated files and artifacts
+artifacts/
+outputs/
+logs/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
