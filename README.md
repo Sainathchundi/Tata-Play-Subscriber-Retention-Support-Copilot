@@ -1,199 +1,106 @@
-# Tata Play Subscriber Retention Support Copilot
+# Tata Play Subscriber Retention & Support Copilot
 
 ## Project Overview
 
-The Tata Play Subscriber Retention Support Copilot is a Python-based project designed to support subscriber retention analysis and related tasks.
+The Subscriber Retention & Support Copilot is an integrated data analytics, machine learning, and AI project designed around a fictional Tata Play subscriber-retention scenario.
 
-This repository contains the implementation, results, and explanations for Parts A, B, C, and D.
+The project addresses three major business challenges:
 
----
+1. **Unreliable subscriber data:** Subscriber and recharge exports contain inconsistencies and data-quality issues, making it difficult to trust the information used for business decisions.
+2. **Subscriber churn and revenue risk:** The retention team needs to identify subscribers who are likely to cancel in the next month and estimate the monthly revenue at risk.
+3. **Manual customer support:** The support team handles large volumes of free-text tickets and policy-related questions manually.
 
-## 1. Environment & Versions
+The goal is to develop one integrated internal tool that addresses these challenges through data engineering, machine learning, customer segmentation, revenue prediction, and AI-powered support.
 
-The project was developed and tested using the following environment.
+## Project Objectives
 
-| Component | Version |
-|---|---|
-| Python | `ADD_YOUR_PYTHON_VERSION` |
-| pandas | `ADD_INSTALLED_VERSION` |
-| NumPy | `ADD_INSTALLED_VERSION` |
-| scikit-learn | `ADD_INSTALLED_VERSION_IF_USED` |
-| Other libraries | `ADD_INSTALLED_VERSIONS` |
+- Audit, clean, store, and query subscriber and recharge data.
+- Develop a reliable subscriber churn prediction model.
+- Evaluate model performance using appropriate validation techniques and cost-sensitive alert thresholds.
+- Segment subscribers based on relevant customer characteristics.
+- Predict next-cycle subscriber spending.
+- Estimate and rank monthly revenue at risk.
+- Build an AI-powered support ticket classification and extraction pipeline.
+- Develop a policy question-answering assistant grounded in company policy documents.
+- Generate actionable subscriber-retention briefs by combining data, machine learning predictions, customer segments, and policy retrieval.
 
-**Operating System:** Add your operating system.
+## Project Structure: Four Connected Parts
 
-**Virtual Environment:** Python `venv`
+### Part A — Data Foundation: Audit, Clean, Store, Query
 
-> Note: All library versions above must match the actual versions installed and recorded in requirements.txt.
+Create a trusted database from synthetic subscriber and recharge exports.
 
----
+Key activities:
+- Data auditing and quality checks.
+- Missing-value and duplicate detection.
+- Data cleaning and standardization.
+- Database creation and storage.
+- SQL queries and data validation.
 
-## 2. Reproduce
+### Part B — Churn Prediction You Can Trust
 
-Follow these steps to reproduce the project results in a fresh environment.
+Develop a machine-learning model to predict subscribers who may cancel in the next month.
 
-### Step 1: Clone the repository
+Key activities:
+- Feature engineering.
+- Data leakage prevention.
+- Model training and evaluation.
+- Reliable validation rather than relying on a single train-test split.
+- Cost-sensitive alert threshold selection.
+- Churn probability prediction.
 
-```bash
-git clone https://github.com/Sainathchundi/Tata-Play-Subscriber-Retention-Support-Copilot.git
-```
+### Part C — Segments, Spend Model and Revenue at Risk
 
-### Step 2: Navigate to the project folder
+Identify subscriber segments, estimate next-cycle spending, and calculate revenue at risk.
 
-```bash
-cd Tata-Play-Subscriber-Retention-Support-Copilot
-```
+Key activities:
+- Customer segmentation.
+- Segment profiling.
+- Subscriber spend prediction.
+- Revenue estimation.
+- Combining churn probabilities with predicted spending.
+- Creating a ranked revenue-at-risk list.
 
-### Step 3: Create a virtual environment
+### Part D — Support Copilot: Prompts, Validation, Retrieval, Retention Briefs
 
-```bash
-python -m venv venv
-```
+Build the AI-powered support and retention intelligence component.
 
-### Step 4: Activate the virtual environment
+Key activities:
+- Support ticket classification.
+- Structured ticket information extraction.
+- Input and output validation.
+- Policy document preparation and retrieval.
+- Grounded policy question answering.
+- Retention brief generation using outputs from Parts A, B, C, and D.
 
-**Linux / macOS / Git Bash:**
+## Integrated Project Workflow
 
-```bash
-source venv/bin/activate
-```
+The four parts form one connected workflow:
 
-**Windows PowerShell:**
+1. Part A creates the trusted subscriber database.
+2. Part B uses the trusted data to predict subscriber churn.
+3. Part C combines customer segmentation and spend predictions to calculate revenue at risk.
+4. Part D uses the outputs from the previous parts to generate support responses and actionable retention briefs.
 
-```powershell
-.\venv\Scripts\Activate.ps1
-```
+## Dataset Disclaimer
 
-### Step 5: Upgrade pip
+All datasets used in this project are synthetic and fictional.
 
-```bash
-python -m pip install --upgrade pip
-```
+They are generated using the assignment-provided data generation script and do not represent actual Tata Play subscriber records, policies, services, or pricing.
 
-### Step 6: Install project dependencies
+All monetary values are represented in Indian Rupees (INR).
 
-```bash
-python -m pip install -r requirements.txt
-```
+## Project Duration
 
-### Step 7: Verify installed packages
+The project is designed to be completed over 14 days as one integrated repository.
 
-```bash
-python --version
-python -m pip freeze
-```
+## Expected Deliverables
 
-### Step 8: Run the project
-
-Replace the command below with the actual command for your project entry point.
-
-```bash
-python YOUR_PROJECT_FILE.py
-```
-
-### Step 9: Verify the results
-
-Compare the generated outputs with the results documented in Parts A, B, C, and D below.
-
----
-
-## 3. Part A
-
-### Objective
-[Write the Part A problem statement or objective.]
-
-### Implementation
-[Explain the approach used and mention the important Python functions or methods.]
-
-### Results
-
-[Add every requested numerical result, output, and table.]
-
-### Explanation
-[Explain what the results mean and how they answer the Part A requirements.]
-
----
-
-## 4. Part B
-
-### Objective
-[Write the Part B problem statement or objective.]
-
-### Implementation
-[Explain the approach and important implementation details.]
-
-### Results
-
-[Add every requested numerical result, output, and table.]
-
-### Explanation
-[Explain the results and important observations.]
-
----
-
-## 5. Part C
-
-### Objective
-[Write the Part C problem statement or objective.]
-
-### Implementation
-[Explain the approach and important implementation details.]
-
-### Results
-
-[Add every requested numerical result, output, and table.]
-
-### Explanation
-[Explain the results and important observations.]
-
----
-
-## 6. Part D
-
-### Objective
-[Write the Part D problem statement or objective.]
-
-### Implementation
-[Explain the approach and important implementation details.]
-
-### Results
-
-[Add every requested numerical result, output, and table.]
-
-### Explanation
-[Explain the results and important observations.]
-
----
-
-## 7. Project Structure
-
-```text
-Tata-Play-Subscriber-Retention-Support-Copilot/
-│
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── YOUR_PROJECT_FILES
-└── YOUR_DATA_FILES
-```
-
----
-
-## 8. Notes
-
-- Use the Python version and library versions recorded for this project.
-- Install dependencies using requirements.txt.
-- Keep API keys and other sensitive credentials outside the public repository.
-- Do not upload virtual environments or unnecessary generated files.
-
----
-
-## 9. GitHub Repository
-
-**Repository:**  
-https://github.com/Sainathchundi/Tata-Play-Subscriber-Retention-Support-Copilot
-
-**Branch:** main
-
-**Submission URL:**  
-https://github.com/Sainathchundi/Tata-Play-Subscriber-Retention-Support-Copilot/tree/main
+- Cleaned and validated subscriber database.
+- Churn prediction model and evaluation results.
+- Customer segmentation and spend prediction results.
+- Ranked revenue-at-risk analysis.
+- Support ticket classification and extraction pipeline.
+- Policy question-answering assistant.
+- Subscriber-retention briefs.
+- Reproducible Python environment and documentation.
