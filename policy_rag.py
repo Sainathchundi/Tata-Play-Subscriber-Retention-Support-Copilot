@@ -5,13 +5,8 @@ import glob
 import pandas as pd
 import chromadb
 from chromadb.utils import embedding_functions
-
 import mock_llm
 
-
-# =====================================================
-# PART A: CHUNKING
-# =====================================================
 
 def chunk_text(text, size=400, overlap=60):
 
@@ -67,10 +62,7 @@ client = chromadb.Client()
 
 def build_collection(size=400, overlap=60):
 
-    # Create a different name for each chunk configuration
     collection_name = f"policy_{size}_{overlap}"
-
-    # Delete only the previous collection with this same name
     try:
         client.delete_collection(collection_name)
     except Exception:

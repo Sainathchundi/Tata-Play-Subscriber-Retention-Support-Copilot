@@ -13,21 +13,12 @@ from pydantic import BaseModel, ValidationError
 from features import build_model_features
 from policy_rag import build_collection, retrieve, call_mock
 
-
-# ---------------------------------------------------------
-# 1. Pydantic model for the retention brief
-# ---------------------------------------------------------
-
 class RetentionBrief(BaseModel):
     subscriber_id: str
     risk_band: Literal["High", "Medium", "Low"]
     recommended_action: str
     policy_source: str
 
-
-# ---------------------------------------------------------
-# 2. Model feature columns (same as build_model.py)
-# ---------------------------------------------------------
 
 numeric_features = [
     "tenure_months",
@@ -53,11 +44,6 @@ categorical_features = [
 
 feature_columns = numeric_features + categorical_features
 
-
-# ---------------------------------------------------------
-# 3. Shared objects initialized in main()
-# ---------------------------------------------------------
-
 conn = None
 model = None
 priority_df = None
@@ -67,10 +53,6 @@ model_data = None
 
 POLICY_FILE = "retention_offers_policy.txt"
 
-
-# ---------------------------------------------------------
-# 4. SQL query for subscriber facts
-# ---------------------------------------------------------
 
 def get_subscriber_facts(subscriber_id):
 
@@ -140,20 +122,14 @@ def get_subscriber_facts(subscriber_id):
 
     return result.iloc[0]
 
-
-# ---------------------------------------------------------
-# 5. Build and validate one subscriber brief
-# ---------------------------------------------------------
-
 def build_brief(subscriber_id):
 
-    # Read subscriber facts using SQL
+    
     facts = get_subscriber_facts(subscriber_id)
 
     tenure_months = int(facts["tenure_months"])
     n_failed = int(facts["n_failed_6m"])
 
-    # Get the full feature row from the shared Part B function
     feature_row = model_data[
         model_data["subscriber_id"] == subscriber_id
     ].copy()
@@ -163,7 +139,6 @@ def build_brief(subscriber_id):
             f"No model feature row for {subscriber_id}"
         )
 
-    # Check SQL recharge count against the shared feature function
     shared_failed = int(
         feature_row.iloc[0]["n_failed_6m"]
     )
@@ -173,17 +148,14 @@ def build_brief(subscriber_id):
         f"SQL={n_failed}, shared features={shared_failed}"
     )
 
-    # Convert SQLite NULL values into NumPy missing values
     feature_row = feature_row.replace({None: np.nan})
 
-    # Rescore using the saved Part B model
     recalculated_probability = float(
         model.predict_proba(
             feature_row[feature_columns]
         )[0, 1]
     )
 
-    # Read the original probability from the priority CSV
     priority_match = priority_df[
         priority_df["subscriber_id"] == subscriber_id
     ]
@@ -197,7 +169,6 @@ def build_brief(subscriber_id):
         priority_match.iloc[0]["churn_probability"]
     )
 
-    # Check that Part B and the copilot produce matching scores
     assert round(recalculated_probability, 4) == round(
         expected_probability, 4
     ), (
@@ -206,10 +177,8 @@ def build_brief(subscriber_id):
         f"CSV={expected_probability:.4f}"
     )
 
-    # Use the probability stored in the priority CSV
     probability = expected_probability
 
-    # Assign risk band
     if probability >= 0.40:
         risk_band = "High"
     elif probability >= 0.20:
@@ -217,7 +186,6 @@ def build_brief(subscriber_id):
     else:
         risk_band = "Low"
 
-    # Look up subscriber segment
     segment_match = segments_df[
         segments_df["subscriber_id"] == subscriber_id
     ]
@@ -229,14 +197,12 @@ def build_brief(subscriber_id):
 
     segment = segment_match.iloc[0]["segment_name"]
 
-    # Build the exact retrieval query required by the assignment
     query = (
         f"retention offer for a {risk_band} risk subscriber "
         f"with {tenure_months} months tenure and "
         f"{n_failed} failed recharges"
     )
 
-    # Retrieve the top three policy chunks
     retrieved = retrieve(
         query,
         collection,
@@ -248,7 +214,6 @@ def build_brief(subscriber_id):
             f"Expected 3 policy chunks, got {len(retrieved)}"
         )
 
-    # Ensure the required retention policy is in the retrieved context
     if not any(
         item["source"] == POLICY_FILE
         for item in retrieved
@@ -259,13 +224,11 @@ def build_brief(subscriber_id):
             f"{[item['source'] for item in retrieved]}"
         )
 
-    # Build policy context with the original filenames
     policy_context = "\n\n".join(
         f"[{item['source']}]\n{item['text']}"
         for item in retrieved
     )
 
-    # Construct the required user message
     user_content = (
         f"FACTS:\n"
         f"subscriber_id: {subscriber_id}\n"
@@ -302,7 +265,6 @@ The policy_source must be the actual policy filename.
         }
     ]
 
-    # Validate and retry up to three times
     first_failure_type = None
     brief = None
     attempts = 0
@@ -314,12 +276,12 @@ The policy_source must be the actual policy filename.
         raw_reply = call_mock(messages)
 
         try:
-            # Parse JSON and validate the Pydantic schema
+        
             brief = RetentionBrief.model_validate_json(
                 raw_reply
             )
 
-            # Additional checks required by the assignment
+            
             if brief.subscriber_id != subscriber_id:
                 raise ValueError(
                     "Returned subscriber_id does not match input"
@@ -352,7 +314,7 @@ The policy_source must be the actual policy filename.
                     "No supporting retention offer was found in the context"
                 )
 
-            # All checks passed
+            
             break
 
         except (ValidationError, ValueError, json.JSONDecodeError) as error:
@@ -366,8 +328,7 @@ The policy_source must be the actual policy filename.
                     f"after 3 attempts. Last error: {error}"
                 ) from error
 
-            # Keep the original facts and policy context in the retry
-            # so the mock model can still read them.
+            
             messages.append({
                 "role": "assistant",
                 "content": raw_reply
@@ -383,7 +344,7 @@ The policy_source must be the actual policy filename.
                 )
             })
 
-    # Prepare the output record
+    
     record = {
         "subscriber_id": subscriber_id,
         "churn_probability": round(probability, 6),
@@ -404,11 +365,6 @@ The policy_source must be the actual policy filename.
 
     return record
 
-
-# ---------------------------------------------------------
-# 6. Run the copilot for all 15 priority subscribers
-# ---------------------------------------------------------
-
 def main():
 
     global conn
@@ -418,10 +374,9 @@ def main():
     global collection
     global model_data
 
-    # Connect to SQLite
+    
     conn = sqlite3.connect("data/tataplay.db")
 
-    # Load subscribers and recharges from SQLite
     subscribers = pd.read_sql_query(
         "SELECT * FROM subscribers",
         conn
@@ -432,17 +387,17 @@ def main():
         conn
     )
 
-    # Convert NULL values before feature building
+    
     subscribers = subscribers.replace({None: np.nan})
     recharges = recharges.replace({None: np.nan})
 
-    # Use the exact shared feature function from Part B
+    
     model_data = build_model_features(
         subscribers,
         recharges
     )
 
-    # Load saved churn model and input CSV files
+    
     model = joblib.load(
         "outputs/churn_model.joblib"
     )
@@ -455,13 +410,13 @@ def main():
         "outputs/segments.csv"
     )
 
-    # Build the retrieval collection once
+    
     collection = build_collection(
         size=400,
         overlap=60
     )
 
-    # Generate one brief for each priority subscriber
+    
     records = []
 
     for subscriber_id in priority_df["subscriber_id"]:
@@ -469,7 +424,7 @@ def main():
         record = build_brief(subscriber_id)
         records.append(record)
 
-    # Save one JSON object per line
+    
     os.makedirs("outputs", exist_ok=True)
 
     output_path = "outputs/retention_briefs.jsonl"
@@ -482,7 +437,7 @@ def main():
                 json.dumps(record, ensure_ascii=False) + "\n"
             )
 
-    # Print summary
+    
     results = pd.DataFrame(records)
 
     print("\n--- RETENTION COPILOT RESULTS ---")
