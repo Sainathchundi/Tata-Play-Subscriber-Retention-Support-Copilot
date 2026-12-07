@@ -1,7 +1,5 @@
 # Tata Play Subscriber Retention & Support Copilot
 
-## Project Overview
-
 The Subscriber Retention & Support Copilot is an integrated data analytics, machine learning, and AI project designed around a fictional Tata Play subscriber-retention scenario.
 
 The project addresses three major business challenges:
@@ -12,7 +10,6 @@ The project addresses three major business challenges:
 
 The goal is to develop one integrated internal tool that addresses these challenges through data engineering, machine learning, customer segmentation, revenue prediction, and AI-powered support.
 
-## Project Objectives
 
 - Audit, clean, store, and query subscriber and recharge data.
 - Develop a reliable subscriber churn prediction model.
@@ -24,9 +21,6 @@ The goal is to develop one integrated internal tool that addresses these challen
 - Develop a policy question-answering assistant grounded in company policy documents.
 - Generate actionable subscriber-retention briefs by combining data, machine learning predictions, customer segments, and policy retrieval.
 
-## Project Structure: Four Connected Parts
-
-### Part A — Data Foundation: Audit, Clean, Store, Query
 
 Create a trusted database from synthetic subscriber and recharge exports.
 
@@ -37,7 +31,7 @@ Key activities:
 - Database creation and storage.
 - SQL queries and data validation.
 
-### Part B — Churn Prediction You Can Trust
+
 
 Develop a machine-learning model to predict subscribers who may cancel in the next month.
 
@@ -49,7 +43,7 @@ Key activities:
 - Cost-sensitive alert threshold selection.
 - Churn probability prediction.
 
-### Part C — Segments, Spend Model and Revenue at Risk
+
 
 Identify subscriber segments, estimate next-cycle spending, and calculate revenue at risk.
 
@@ -61,7 +55,7 @@ Key activities:
 - Combining churn probabilities with predicted spending.
 - Creating a ranked revenue-at-risk list.
 
-### Part D — Support Copilot: Prompts, Validation, Retrieval, Retention Briefs
+
 
 Build the AI-powered support and retention intelligence component.
 
@@ -73,7 +67,6 @@ Key activities:
 - Grounded policy question answering.
 - Retention brief generation using outputs from Parts A, B, C, and D.
 
-## Integrated Project Workflow
 
 The four parts form one connected workflow:
 
@@ -82,7 +75,7 @@ The four parts form one connected workflow:
 3. Part C combines customer segmentation and spend predictions to calculate revenue at risk.
 4. Part D uses the outputs from the previous parts to generate support responses and actionable retention briefs.
 
-## Dataset Disclaimer
+
 
 All datasets used in this project are synthetic and fictional.
 
@@ -90,11 +83,11 @@ They are generated using the assignment-provided data generation script and do n
 
 All monetary values are represented in Indian Rupees (INR).
 
-## Project Duration
+
 
 The project is designed to be completed over 14 days as one integrated repository.
 
-## Expected Deliverables
+
 
 - Cleaned and validated subscriber database.
 - Churn prediction model and evaluation results.
@@ -220,7 +213,7 @@ data/clean/plans.csv
 
 Missing values were not imputed in the subscriber cleaning stage. Invalid age values were converted to missing values. Recharge amounts that could not be converted were rebuilt using the corresponding subscriber's monthly recharge amount, as required by the assignment.
 
-### Q1 – Revenue by Plan
+
 
 Used INNER JOIN to combine the recharges, subscribers and plans tables.
 
@@ -238,7 +231,7 @@ The Premium plan generated the highest successful recharge revenue of INR 1,471,
 
 The Premium plan result was independently verified using pandas groupby.
 
-### Q2 – Subscribers Who Never Successfully Recharged
+
 
 Used a LEFT JOIN between subscribers and recharges, matching only successful recharge transactions.
 
@@ -249,7 +242,7 @@ Filtered records using `WHERE r.recharge_id IS NULL` to identify subscribers wit
 - Subscribers with zero tenure among them: 68
 
 An INNER JOIN would exclude these subscribers because they have no matching successful recharge records.
-### Q3 – Ranking Subscribers Within Each City
+
 
 Calculated the total successful recharge amount for each subscriber using SUM(amount_inr).
 
@@ -282,7 +275,6 @@ Kolkata's first four subscribers:
 | TP00143 | 6,582 | 3 | 2 | 3 |
 | TP01355 | 6,582 | 3 | 2 | 4 |
 
-### Q4 – Running Total of Successful Recharges
 
 Selected successful recharge transactions for subscriber TP00010.
 
@@ -297,19 +289,17 @@ This calculates a cumulative recharge amount in chronological order.
 - Successful recharge records: 5
 - Final running total: INR 2,490
 
-## Part B – Churn Prediction
 
-### 1. Problem Framing
+
+
 
 | Question | Answer |
 |---|---|
 | What decision will the prediction drive? | Identify subscribers who are likely to churn so that the retention team can contact them before they leave. |
-| Who acts, and what do they do differently? | The Tata Play retention team reviews subscribers with high predicted churn risk and prioritizes them for follow-up calls and suitable retention offers. |
 | What is the exact target column? | `churned` |
 | Is the target a number, category or absent? | It is a binary category: `1` represents a churned subscriber and `0` represents a subscriber who did not churn. Although stored as numbers, it represents a classification target. |
 | What does a wrong prediction cost? | A false negative (missing a subscriber who leaves) costs INR 1,200 in lost revenue. A false positive (offering a retention deal to someone who would have stayed) costs INR 300. |
 
-### Class Balance
 
 The cleaned subscriber dataset contains 2,400 subscribers.
 
@@ -325,13 +315,10 @@ Therefore, accuracy alone will not be sufficient to evaluate the model. Recall, 
 
 The training set is used to fit the model, the validation set is used to compare models and select the decision threshold, and the test set is reserved for final evaluation after all model and threshold decisions are complete.
 
-### Data Leakage Investigation
 
 The model trained with `closure_request_logged` and `next_cycle_recharge_inr` achieved artificially high validation scores because these columns contain information that would not be available at the time the churn prediction is made.
 
 This model cannot be deployed because it relies on future or post-event information, so its validation performance does not represent real-world prediction ability.
-
-### Leakage Experiment Results
 
 | Experiment | Accuracy | Churn F1 |
 |---|---:|---:|
@@ -344,7 +331,6 @@ The scaler mean tenure (22.65) differs from the full-data mean (22.46) because t
 
 As the tree depth increases, training accuracy rises while validation performance eventually declines, showing a widening gap between training and unseen data performance. A greedy Decision Tree overfits because it repeatedly selects locally optimal splits that can learn noise and specific patterns in the training data instead of general patterns that work well on new subscribers.
 
-### Hyperparameter Tuning Using Cross-Validation
 
 A five-fold StratifiedKFold cross-validation strategy was used with shuffle=True and random_state=42. GridSearchCV used scoring='f1' and was fitted using training data only.
 
@@ -373,19 +359,14 @@ A five-fold StratifiedKFold cross-validation strategy was used with shuffle=True
 
 Logistic Regression was more consistent across the five folds because its CV F1 standard deviation was lower than Random Forest's. Lower variation indicates more stable performance across different training and validation fold combinations.
 
-### Model Selection
 
 The model was selected based on its minimum validation cost, calculated using the business costs of missed churners and unnecessary retention offers. Logistic Regression is easier to explain to the retention desk because its predictions can be interpreted through feature contributions, whereas Random Forest combines multiple decision trees and is less straightforward to explain. The final selection balances validation cost with the need for understandable retention decisions. The selected model was then evaluated on the reserved test set using the threshold chosen from validation data.
 
-### Part B — Feature Importance, Model Persistence and Test Scores
-
-#### 1. Random Forest Feature Importance
 
 The five most important features were extracted from the tuned Random Forest model using `feature_importances_` and the preprocessing pipeline's `get_feature_names_out()`.
 
 The importance scores indicate how much each feature contributes to the Random Forest's predictive decisions. They do not indicate whether a feature increases or decreases churn risk.
 
-#### 2. Logistic Regression Coefficients
 
 The signs of selected Logistic Regression coefficients were examined:
 
@@ -395,7 +376,7 @@ The signs of selected Logistic Regression coefficients were examined:
 
 These are model associations, not proof of causation. Actual coefficient values were obtained from the fitted model.
 
-#### 3. Model Persistence
+
 
 The selected fitted pipeline was saved using `joblib.dump()` to `outputs/churn_model.joblib` and reloaded using `joblib.load()`.
 
@@ -403,11 +384,9 @@ Predictions from the reloaded model were compared with the original predictions 
 
 The selected business threshold was saved separately in `outputs/churn_threshold.txt`.
 
-#### 4. Test Scores
 
 The selected model's churn probabilities and actual churn labels were saved to `outputs/test_scores.csv`, with one row per test subscriber.
 
-#### 5. Leakage Prevention and Data Split Order
 
 The dataset was divided into training, validation and test sets using stratified splitting.
 
@@ -419,7 +398,6 @@ The order of use was:
 
 No imputer, scaler or encoder was fitted on test rows, and no threshold search used test rows. The fitted preprocessing pipeline was applied to the test data without refitting.
 
-### Part C — K-means Clustering
 
 K-means clustering was performed using three subscriber features: tenure_months, hours_watched_per_week and monthly_recharge_inr. All 2,400 clean subscribers were included.
 
@@ -429,7 +407,6 @@ Inertia decreased as K increased because additional cluster centres allow subscr
 
 **Selected K: 4 (provisional).** Four clusters provide a practical balance between the elbow pattern, silhouette results and the need for a manageable number of interpretable subscriber segments. The business usefulness of this choice will be checked by examining the resulting cluster profiles.
 
-### Part C — Cluster Profiles, Business Names and Assignment
 
 The final K-means model used K=4 and assigned all 2,400 clean subscribers to four segments. Churn was used only to describe the resulting segments, not as an input to clustering.
 
@@ -451,7 +428,7 @@ The Premium segment is the segment with the highest mean monthly recharge. The A
 
 **Cluster numbers are only labels.** They do not represent an order, ranking or level of customer value.
 
-#### New Subscriber Assignment
+
 
 A new subscriber with tenure of 4 months, weekly viewing of 15 hours and monthly recharge of INR 520 was assigned manually.
 
@@ -466,12 +443,11 @@ The three features were transformed using the fitted StandardScaler. Euclidean d
 
 The nearest centroid belongs to the At-Risk segment (cluster 3). The result agrees with `kmeans.predict()`, confirming the manual assignment.
 
-#### Output File
 
 `outputs/segments.csv` contains 2,400 subscriber assignments with the columns `subscriber_id`, `segment_id` and `segment_name`.
-### Part C — Collinearity and Spend Prediction Using Ridge and Lasso
 
-#### A. Correlation Analysis
+
+
 
 A correlation matrix was calculated for hours_watched_per_week, hd_hours_per_week, sports_hours_per_week and channels_watched.
 
@@ -489,7 +465,7 @@ The sports_hours_per_week and channels_watched correlation was 0.891, below the 
 
 These results indicate strong multicollinearity among the viewing-related features.
 
-#### B. Spend Prediction
+
 
 The modelling dataset included only non-churned subscribers with a valid next_cycle_recharge_inr target.
 
@@ -506,7 +482,7 @@ Seven input features were used to predict next_cycle_recharge_inr. Each model us
 
 The retention priority list is generated from Part B test-set subscribers whose actual churn outcomes are already known; therefore, it illustrates the revenue-at-risk ranking method and is not a forward-looking evaluation.
 
-#### Revenue at Risk and Retention Priority
+
 
 The best Ridge spend prediction pipeline was used to predict next-cycle recharge for all 480 Part B test subscribers, including subscribers who actually churned.
 
@@ -524,11 +500,11 @@ Subscribers were ranked in descending order of revenue at risk, and the top 15 w
 
 The retention priority list is generated from Part B test-set subscribers whose actual churn outcomes are already known; therefore, it illustrates the revenue-at-risk ranking method and is not a forward-looking evaluation.
 
-## Task 1 — Reliable LLM Client
+
 
 The `llm_client.py` module provides a reusable `call_llm()` function for sending chat messages to the supplied offline mock API or an optional live OpenRouter API.
 
-### Configuration
+
 
 Mock mode is the default. It uses `mock_llm.post()` and does not require a live API key.
 
@@ -543,7 +519,7 @@ An optional `LLM_URL` environment variable can override the default OpenRouter e
 
 No API key is stored in the source code. The live API is not called during the mock demonstrations.
 
-### Request and retry behaviour
+
 
 The client sends the following payload:
 
@@ -556,153 +532,11 @@ The request includes the `Authorization: Bearer ...` and `Content-Type: applicat
 
 HTTP 429 responses are retried up to three times, with delays of 0.05, 0.10 and 0.20 seconds. HTTP 400, 401 and 404 responses raise an error without retrying. Successful responses return only the assistant's text. If `finish_reason` is `length`, the client issues a warning that the response was truncated by the token limit.
 
-### Mock demonstrations
-
-Run these demonstrations from the repository root using the project virtual environment.
-
-#### (a) Missing authorization and wrong URL
-
-```python
-import mock_llm
-
-mock_llm.reset()
-
-# Request without an Authorization header
-response = mock_llm.post(
-    mock_llm.URL,
-    headers={"Content-Type": "application/json"},
-    json={
-        "model": "openai/gpt-4o-mini",
-        "messages": [{"role": "user", "content": "Hello"}],
-        "temperature": 0,
-        "max_tokens": 300
-    }
-)
-print("Missing authorization:", response.status_code)  # 401
-
-mock_llm.reset()
-
-# Request to an incorrect URL
-response = mock_llm.post(
-    "https://wrong-url.example/chat/completions",
-    headers={
-        "Authorization": "Bearer mock-key",
-        "Content-Type": "application/json"
-    },
-    json={
-        "model": "openai/gpt-4o-mini",
-        "messages": [{"role": "user", "content": "Hello"}],
-        "temperature": 0,
-        "max_tokens": 300
-    }
-)
-print("Wrong URL:", response.status_code)  # 404
-```
-
-Expected results:
-
-```text
-Missing authorization: 401
-Wrong URL: 404
-```
-
-#### (b) Token limit
-
-```python
-import mock_llm
-from llm_client import call_llm
-
-mock_llm.reset()
-
-answer = call_llm(
-    [{"role": "user", "content": "Explain Tata Play in detail."}],
-    max_tokens=3
-)
-
-print(answer)
-```
-
-The mock response should have `finish_reason` equal to `length`. The client returns the available text and issues a warning about the token limit.
-
-#### (c) The model has no memory between separate calls
-
-```python
-import mock_llm
-from llm_client import call_llm
-
-mock_llm.reset()
-
-# No earlier conversation is supplied.
-answer1 = call_llm([
-    {"role": "user", "content": "What is my name?"}
-])
-print("Without history:", answer1)
-
-mock_llm.reset()
-
-# The earlier conversation is included in the messages list.
-answer2 = call_llm([
-    {"role": "user", "content": "My name is Asha."},
-    {"role": "assistant", "content": "Nice to meet you, Asha."},
-    {"role": "user", "content": "What is my name?"}
-])
-print("With history:", answer2)
-```
-
-Expected results:
-
-```text
-Without history: I do not know your name.
-With history: Your name is Asha.
-```
-
-This demonstrates that the client does not maintain conversation memory. The caller must send the relevant conversation history in the `messages` list.
-
-#### (d) Rate-limit retry demonstration
 
 The mock is reset before the test. The first three rate-limited responses are recovered through the retry mechanism.
 
-```python
-import mock_llm
-from llm_client import call_llm
-
-mock_llm.reset()
-
-# Count every actual call to mock_llm.post().
-original_post = mock_llm.post
-post_count = 0
-
-def counting_post(*args, **kwargs):
-    """Count mock API calls and forward each request."""
-    global post_count
-    post_count += 1
-    return original_post(*args, **kwargs)
-
-mock_llm.post = counting_post
-
-try:
-    for i in range(30):
-        call_llm([
-            {"role": "user", "content": f"Say hello. Request {i + 1}."}
-        ])
-
-    print("Successful requests:", 30)
-    print("Total post calls:", post_count)
-
-finally:
-    mock_llm.post = original_post
-```
-
-Expected results:
-
-```text
-Successful requests: 30
-Total post calls: 33
-```
-
 The 33 calls consist of 30 successful requests and 3 additional attempts caused by the three HTTP 429 responses. The retry logic recovers from all three rate limits.
 
-### Result
 
 The client supports offline mock mode and configurable live mode, returns assistant text for successful requests, warns about token truncation, and retries only HTTP 429 responses up to three times.
 
@@ -710,7 +544,6 @@ Four remaining errors: The four misclassified tickets each mention two intents, 
 
 Chain-of-thought: Chain-of-thought prompting is useful when a complex ticket requires comparing several conditions or interpreting a sequence of events. It is unnecessary here because the task has four fixed labels and few-shot prompting already achieves 97.26% accuracy, so additional reasoning would increase token usage without a meaningful benefit.
 
-### Task 3 — Validated Structured Extraction
 
 Created a Pydantic `TicketRecord` model to validate extracted subscriber information, ticket category, urgency, and refund intent. Pydantic automatically converts compatible values, such as the string `"3"` into integer `3`, and rejects invalid urgency values and categories outside the permitted list.
 
@@ -720,7 +553,6 @@ Processed all 150 tickets in their original file order. Valid records were saved
 
 **Production handling:** Manual-review tickets should be placed in a support-agent review queue. The original ticket and validation errors should be retained, and no automated action should be taken until an agent verifies the extracted information.
 
-### Part D — Retrieval-Augmented Policy Assistant
 
 **Chunking**
 
@@ -761,7 +593,6 @@ The larger chunks preserved sufficient context and achieved 12/12 correct facts.
 
 Meaning-based retrieval performed better than keyword matching because it can identify semantically related content despite differences in wording. Larger chunks preserved more surrounding context and improved answer generation reliability.
 
-### Part D — Retention Copilot
 
 **Purpose**
 
