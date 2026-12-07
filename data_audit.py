@@ -23,7 +23,9 @@ print("\nSubscribers Missing Values:")
 print(subscribers.isnull().sum())
 print("\nRecharges Missing Values:")
 print(recharges.isnull().sum())
-
+subscribers = subscribers.drop_duplicates().copy()
+print("Rows after exact duplicate removal:", len(subscribers))
+print("Unique subscriber IDs:", subscribers["subscriber_id"].nunique())
 subscribers_missing_percentage = (
     subscribers.isnull().sum() / len(subscribers) * 100
 )

@@ -1,0 +1,16 @@
+Metric,Value
+Subscribers Rows,2400
+Subscribers Exact Duplicates,0
+Distinct Subscriber IDs,2400
+Blank Age Values,98
+Age Values Outside 10-100,6
+Blank Payment Modes,114
+Distinct City Spellings,22
+Distinct Auto Renew Spellings,6
+Blank Next Cycle Recharge Values,514
+Recharges Rows,13055
+Recharges Exact Duplicates,60
+Distinct Recharge IDs,12995
+Non-Numeric Amount Values,366
+Distinct Status Spellings,6
+Unknown Subscriber IDs,10
